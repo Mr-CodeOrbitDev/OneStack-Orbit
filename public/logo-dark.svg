@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" width="300" height="72" fill="none" role="img" aria-label="OneStack">
+  <defs>
+    <linearGradient id="os-g" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 4)">
+    <path d="M32 6 58 19 32 32 6 19Z" fill="url(#os-g)" stroke="url(#os-g)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M6 31 32 44 58 31" stroke="url(#os-g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M6 42 32 55 58 42" stroke="url(#os-g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+  </g>
+  <text x="82" y="50" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" fill="#F8FAFC" letter-spacing="-1"><tspan font-weight="500">One</tspan><tspan font-weight="800">Stack</tspan></text>
+</svg>
