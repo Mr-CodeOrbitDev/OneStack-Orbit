@@ -4,7 +4,8 @@ import { z } from "zod";
 const emptyToUndefined = (v: unknown) => (v === "" ? undefined : v);
 
 const schema = z.object({
-  APP_URL: z.string().url(),
+  // A trailing slash would make the OAuth redirect_uri differ from the one registered at GitHub.
+  APP_URL: z.string().url().transform((v) => v.replace(/\/+$/, "")),
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
   ONESTACK_KEYRING: z.string().min(1),
   DATABASE_URL: z.string().min(1),

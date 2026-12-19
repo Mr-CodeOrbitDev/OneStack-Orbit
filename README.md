@@ -26,7 +26,7 @@ API keys never live in the browser. They are encrypted on the server (AES-256-GC
 | Neon, Upstash and Vercel adapters | Written from the public API docs and **never called against live accounts**. Check each file's header note and the provider docs before relying on them. |
 | Not built yet | Vault key re-wrap job, GitHub App (instead of OAuth), CSP header, team roles, billing, CLI. See [docs/ROADMAP.md](docs/ROADMAP.md). |
 
-> **Go live + install as an app:** see [DEPLOY.md](DEPLOY.md). The server runs on Vercel; phones install the site as a PWA (no on-device server).
+> **Go live + Android APK:** see [DEPLOY.md](DEPLOY.md). The server runs on Vercel. The APK is built by the **Build Android APK** GitHub Action (a Capacitor shell in `mobile/` that opens the live site). **Database setup** creates the tables from the schema, and **CI** runs the tests.
 
 ## Quick start
 

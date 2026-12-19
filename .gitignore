@@ -16,3 +16,8 @@ next-env.d.ts
 *.tsbuildinfo
 npm-debug.log*
 .vercel/
+
+# APK wrapper (generated in CI, never commit)
+mobile/node_modules/
+mobile/android/
+mobile/capacitor.config.json

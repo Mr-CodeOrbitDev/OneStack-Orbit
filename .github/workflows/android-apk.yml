@@ -1,0 +1,74 @@
+name: Build Android APK
+
+# Actions tab -> "Build Android APK" -> Run workflow.
+# The APK is a thin shell that opens your live Vercel site, so deploy the site first.
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Live site URL, e.g. https://your-app.vercel.app (blank = use repository variable APP_URL)"
+        required: false
+        type: string
+
+permissions:
+  contents: write # needed to attach the APK to a GitHub Release
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_URL: ${{ inputs.app_url || vars.APP_URL }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install wrapper dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Write Capacitor config from APP_URL
+        run: node scripts/build-config.mjs
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Apply icon and colours
+        run: node scripts/customize.mjs
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Name the APK
+        run: mv android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/OneStack-Orbit.apk
+
+      - name: Upload as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneStack-Orbit-apk
+          path: mobile/android/app/build/outputs/apk/debug/OneStack-Orbit.apk
+          if-no-files-found: error
+
+      - name: Publish as GitHub Release (easy download from the phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: OneStack Orbit APK #${{ github.run_number }}
+          body: |
+            Debug-signed APK. Open the site URL: ${{ env.APP_URL }}
+            Install: download OneStack-Orbit.apk on your phone and allow "install unknown apps".
+          files: mobile/android/app/build/outputs/apk/debug/OneStack-Orbit.apk
