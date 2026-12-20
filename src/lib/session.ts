@@ -1,6 +1,7 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -45,12 +46,13 @@ async function currentUserId(): Promise<string | null> {
   }
 }
 
-export async function getUser(): Promise<User | null> {
+/** Cached per request, so the dashboard layout and its pages share one database lookup. */
+export const getUser = cache(async (): Promise<User | null> => {
   const id = await currentUserId();
   if (!id) return null;
   const [user] = await db().select().from(users).where(eq(users.id, id)).limit(1);
   return user ?? null;
-}
+});
 
 /** For pages: redirect to the landing page when signed out. */
 export async function requireUser(): Promise<User> {

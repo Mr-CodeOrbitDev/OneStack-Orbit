@@ -6,12 +6,14 @@ import { clientIp } from "./http";
 export type AuditAction =
   | "auth.login"
   | "project.import"
+  | "project.delete"
   | "env.set"
   | "env.delete"
   | "env.import"
   | "env.generate"
   | "service.provision"
   | "credentials.set"
+  | "credentials.delete"
   | "deploy.trigger";
 
 /**

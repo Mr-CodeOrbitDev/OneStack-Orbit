@@ -48,6 +48,18 @@ Open http://localhost:3000, sign in with GitHub, import a repo.
 
 To use One-tap setup and Deploy, open a project and paste your own tokens when asked (Vercel access token, Neon API key, Upstash email and API key). They are encrypted in the vault and used only on the server.
 
+## Pages
+
+| Route | What it is |
+| --- | --- |
+| `/` | Animated welcome and GitHub sign-in |
+| `/dashboard` | Overview: stats, getting-started checklist, latest deployments and activity |
+| `/dashboard/projects` | All projects and the repository import list |
+| `/dashboard/projects/[id]` | Services, environment variables, deploy, activity, remove project |
+| `/dashboard/integrations` | Connect or disconnect Vercel, Neon and Upstash tokens |
+| `/dashboard/activity` | Your last 100 actions |
+| `/dashboard/settings` | Account, security status, sign out |
+
 ## Scripts
 
 | Command | Purpose |

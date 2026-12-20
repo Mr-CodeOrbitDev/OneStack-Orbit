@@ -48,3 +48,10 @@ export async function connectedProviders(userId: string): Promise<string[]> {
     .where(eq(providerCredentials.userId, userId));
   return rows.map((r) => r.provider);
 }
+
+/** Remove the user's stored token for a provider. Resources already created at the provider are left untouched. */
+export async function deleteCredentials(userId: string, provider: string): Promise<void> {
+  await db()
+    .delete(providerCredentials)
+    .where(and(eq(providerCredentials.userId, userId), eq(providerCredentials.provider, provider)));
+}

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { audit } from "@/lib/audit";
 import { CREDENTIAL_SPECS, PROVIDER_IDS, type ProviderId } from "@/lib/credential-specs";
-import { saveCredentials } from "@/lib/credentials";
+import { deleteCredentials, saveCredentials } from "@/lib/credentials";
 import { HttpError, assertSameOrigin, readJson, route } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 import { requireApiUser } from "@/lib/session";
@@ -32,5 +32,19 @@ export const POST = route(async (req) => {
 
   await saveCredentials(user.id, provider, clean);
   await audit({ req, actorId: user.id, action: "credentials.set", target: provider });
+  return Response.json({ ok: true });
+});
+
+const removeBody = z.object({
+  provider: z.enum(PROVIDER_IDS as [ProviderId, ...ProviderId[]]),
+});
+
+/** Disconnect a provider: deletes the stored token. */
+export const DELETE = route(async (req) => {
+  assertSameOrigin(req);
+  const user = await requireApiUser();
+  const { provider } = await readJson(req, removeBody);
+  await deleteCredentials(user.id, provider);
+  await audit({ req, actorId: user.id, action: "credentials.delete", target: provider });
   return Response.json({ ok: true });
 });

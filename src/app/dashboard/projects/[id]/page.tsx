@@ -3,10 +3,13 @@ import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { auditLogs, deployments, services, users } from "@/db/schema";
+import { DeleteProjectButton } from "@/components/DeleteProjectButton";
 import { DeployPanel } from "@/components/DeployPanel";
 import { EnvEditor } from "@/components/EnvEditor";
-import { Logo } from "@/components/Logo";
+import { LocalTime } from "@/components/LocalTime";
 import { ServicesPanel, type ServiceCard } from "@/components/ServicesPanel";
+import { Card, Pill, SectionTitle, StatCard, deployTone, primaryButton, secondaryButton } from "@/components/ui";
+import { actionLabel } from "@/lib/audit-labels";
 import { CREDENTIAL_SPECS, type ProviderId } from "@/lib/credential-specs";
 import { connectedProviders } from "@/lib/credentials";
 import { listEnvForDisplay } from "@/lib/env-service";
@@ -63,74 +66,94 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     };
   });
 
-  return (
-    <main className="mx-auto max-w-4xl px-6 py-8">
-      <header className="flex items-center justify-between">
-        <Link href="/dashboard" aria-label="Back to projects">
-          <Logo />
-        </Link>
-        <span className="text-sm text-zinc-400">{user.login}</span>
-      </header>
+  const latest = deployRows[0];
+  const missingKeys = (project.scan?.requiredKeys ?? []).filter(
+    (k) => !envRows.some((r) => r.environment === "production" && r.key === k),
+  );
 
-      <div className="mt-10">
-        <h1 className="text-2xl font-semibold">{project.name}</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          {project.repoFullName} · {project.defaultBranch}
-          {project.framework && <> · {project.framework}</>}
+  return (
+    <>
+      <Link href="/dashboard/projects" className="text-sm text-zinc-400 hover:text-zinc-200">
+        ← Projects
+      </Link>
+
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-semibold tracking-tight">{project.name}</h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            {project.repoFullName} · {project.defaultBranch}
+            {project.framework && <> · {project.framework}</>}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <a href={`https://github.com/${project.repoFullName}`} target="_blank" rel="noreferrer" className={secondaryButton}>
+            GitHub
+          </a>
           {project.liveUrl && (
-            <>
-              {" · "}
-              <a href={project.liveUrl} target="_blank" rel="noreferrer" className="text-emerald-400 hover:underline">
-                {project.liveUrl.replace("https://", "")}
-              </a>
-            </>
+            <a href={project.liveUrl} target="_blank" rel="noreferrer" className={primaryButton}>
+              Open live site
+            </a>
           )}
-        </p>
+        </div>
       </div>
 
-      <section className="mt-10">
-        <h2 className="mb-4 text-lg font-semibold">Services</h2>
-        <ServicesPanel projectId={project.id} services={cards} />
-      </section>
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard label="Services" value={cards.length} hint={`${cards.filter((c) => c.status === "ready").length} ready`} />
+        <StatCard label="Variables" value={envRows.length} hint="across all environments" />
+        <StatCard
+          label="Missing (prod)"
+          value={missingKeys.length}
+          hint={missingKeys.length === 0 ? "all required keys set" : "required but not set"}
+        />
+        <Card className="p-4">
+          <div className="text-xs uppercase tracking-wide text-zinc-500">Last deploy</div>
+          <div className="mt-2">{latest ? <Pill tone={deployTone(latest.status)}>{latest.status}</Pill> : <Pill>None yet</Pill>}</div>
+          {latest && <LocalTime iso={latest.createdAt.toISOString()} className="mt-2 block text-xs text-zinc-500" />}
+        </Card>
+      </div>
 
-      <section id="env" className="mt-12 scroll-mt-6">
-        <h2 className="mb-4 text-lg font-semibold">Environment variables</h2>
+      <SectionTitle>Services</SectionTitle>
+      <ServicesPanel projectId={project.id} services={cards} />
+
+      <section id="env" className="scroll-mt-20">
+        <SectionTitle>Environment variables</SectionTitle>
         <EnvEditor projectId={project.id} rows={envRows} requiredKeys={project.scan?.requiredKeys ?? []} />
       </section>
 
-      <section className="mt-12">
-        <h2 className="mb-4 text-lg font-semibold">Deploy</h2>
-        <DeployPanel
-          projectId={project.id}
-          vercelConnected={connected.includes("vercel")}
-          initial={deployRows.map((d) => ({
-            id: d.id,
-            status: d.status,
-            url: d.url,
-            error: d.error,
-            createdAt: d.createdAt.toISOString(),
-          }))}
-        />
-      </section>
+      <SectionTitle>Deploy</SectionTitle>
+      <DeployPanel
+        projectId={project.id}
+        vercelConnected={connected.includes("vercel")}
+        initial={deployRows.map((d) => ({
+          id: d.id,
+          status: d.status,
+          url: d.url,
+          error: d.error,
+          createdAt: d.createdAt.toISOString(),
+        }))}
+      />
 
-      <section className="mt-12 pb-16">
-        <h2 className="mb-4 text-lg font-semibold">Activity</h2>
-        {activity.length === 0 ? (
-          <p className="text-sm text-zinc-500">No activity yet.</p>
-        ) : (
-          <ul className="divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-900/40 text-sm">
-            {activity.map((a, i) => (
-              <li key={i} className="flex flex-wrap items-center gap-x-3 px-4 py-2.5">
-                <span className="font-mono text-xs text-zinc-300">{a.action}</span>
-                {a.target && <span className="text-zinc-500">{a.target}</span>}
-                <span className="ml-auto text-xs text-zinc-500">
-                  {a.actor ?? "system"} · {a.createdAt.toLocaleString()}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </main>
+      <SectionTitle>Activity</SectionTitle>
+      {activity.length === 0 ? (
+        <p className="text-sm text-zinc-500">No activity yet.</p>
+      ) : (
+        <Card className="divide-y divide-zinc-800 text-sm">
+          {activity.map((a, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-x-3 px-4 py-2.5">
+              <span className="font-medium">{actionLabel(a.action)}</span>
+              {a.target && <span className="font-mono text-xs text-zinc-500">{a.target}</span>}
+              <span className="ml-auto text-xs text-zinc-500">
+                {a.actor ?? "system"} · <LocalTime iso={a.createdAt.toISOString()} />
+              </span>
+            </div>
+          ))}
+        </Card>
+      )}
+
+      <SectionTitle>Danger zone</SectionTitle>
+      <div className="rounded-2xl border border-red-950 bg-red-950/10 p-5">
+        <DeleteProjectButton projectId={project.id} name={project.name} />
+      </div>
+    </>
   );
 }
