@@ -13,6 +13,10 @@ const schema = z.object({
   GITHUB_CLIENT_SECRET: z.string().min(1),
   UPSTASH_REDIS_REST_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
   UPSTASH_REDIS_REST_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Optional AI assistant. Any OpenAI-compatible provider works. The assistant is off until both are set.
+  AI_BASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
+  AI_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+  AI_MODEL: z.preprocess(emptyToUndefined, z.string().max(200).optional()),
 });
 
 export type ServerConfig = z.infer<typeof schema>;

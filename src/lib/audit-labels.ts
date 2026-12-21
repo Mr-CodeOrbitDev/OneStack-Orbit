@@ -11,6 +11,7 @@ const LABELS: Record<string, string> = {
   "credentials.set": "Connected provider",
   "credentials.delete": "Disconnected provider",
   "deploy.trigger": "Started deployment",
+  "assistant.ask": "Asked the assistant",
 };
 
 export const actionLabel = (action: string): string => LABELS[action] ?? action;

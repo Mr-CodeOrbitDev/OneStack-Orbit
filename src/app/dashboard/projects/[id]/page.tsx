@@ -86,6 +86,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </p>
         </div>
         <div className="flex gap-2">
+          <Link href={`/dashboard/assistant?project=${project.id}`} className={secondaryButton}>
+            Ask AI
+          </Link>
           <a href={`https://github.com/${project.repoFullName}`} target="_blank" rel="noreferrer" className={secondaryButton}>
             GitHub
           </a>

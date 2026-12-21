@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M3 11.5 12 4l9 7.5M5 10v10h5v-6h4v6h5V10" />,
   folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />,
+  sparkle: <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" />,
   plug: <path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0V8ZM12 16v5" />,
   activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
   sliders: (
@@ -21,6 +22,7 @@ const ICONS: Record<string, ReactNode> = {
 const ITEMS = [
   { href: "/dashboard", label: "Overview", short: "Home", icon: "home", exact: true },
   { href: "/dashboard/projects", label: "Projects", short: "Projects", icon: "folder", exact: false },
+  { href: "/dashboard/assistant", label: "Assistant", short: "Ask AI", icon: "sparkle", exact: false },
   { href: "/dashboard/integrations", label: "Integrations", short: "Connect", icon: "plug", exact: false },
   { href: "/dashboard/activity", label: "Activity", short: "Activity", icon: "activity", exact: false },
   { href: "/dashboard/settings", label: "Settings", short: "Settings", icon: "sliders", exact: false },

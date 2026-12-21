@@ -14,7 +14,8 @@ export type AuditAction =
   | "service.provision"
   | "credentials.set"
   | "credentials.delete"
-  | "deploy.trigger";
+  | "deploy.trigger"
+  | "assistant.ask";
 
 /**
  * Record who did what. `target` is a key name or resource id, never a value.

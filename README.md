@@ -56,9 +56,27 @@ To use One-tap setup and Deploy, open a project and paste your own tokens when a
 | `/dashboard` | Overview: stats, getting-started checklist, latest deployments and activity |
 | `/dashboard/projects` | All projects and the repository import list |
 | `/dashboard/projects/[id]` | Services, environment variables, deploy, activity, remove project |
+| `/dashboard/assistant` | AI assistant: ask about services, variables and deployments (optional project context) |
 | `/dashboard/integrations` | Connect or disconnect Vercel, Neon and Upstash tokens |
 | `/dashboard/activity` | Your last 100 actions |
 | `/dashboard/settings` | Account, security status, sign out |
+
+## AI assistant
+
+`/dashboard/assistant` is a chat that answers questions about your setup. It is **off until you set two server variables**:
+
+| Variable | Meaning |
+| --- | --- |
+| `AI_BASE_URL` | Any OpenAI-compatible base URL, the part before `/chat/completions` (for example `https://api.groq.com/openai/v1`). Must be `https` in production. |
+| `AI_API_KEY` | That provider's API key. |
+| `AI_MODEL` | Optional. Model id for the provider. Defaults to `auto`, which suits a FreeLLMAPI router; set a real model id for other providers. |
+
+How it stays safe:
+
+- The key lives only in the server environment and is sent only from the server. The browser calls `/api/assistant` and never sees it.
+- With a project selected, the model receives the project's services, **variable names only** (never values or masked hints) and recent deployment status. Deployment error text is cut to 300 characters and scrubbed for anything that looks like a credential.
+- The assistant has no tools. It gives advice and cannot read secrets, change settings or deploy.
+- Same-origin check, sign-in required, 20 questions per minute per user (when Upstash is configured), and the audit log records that a question was asked, never its text.
 
 ## Scripts
 
