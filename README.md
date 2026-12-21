@@ -63,18 +63,23 @@ To use One-tap setup and Deploy, open a project and paste your own tokens when a
 
 ## AI assistant
 
-`/dashboard/assistant` is a chat that answers questions about your setup. It is **off until you set two server variables**:
+`/dashboard/assistant` is a chat for questions about your setup, and also for code and UI/UX layout help. It is **off until you set at least one key** in the server environment:
 
-| Variable | Meaning |
-| --- | --- |
-| `AI_BASE_URL` | Any OpenAI-compatible base URL, the part before `/chat/completions` (for example `https://api.groq.com/openai/v1`). Must be `https` in production. |
-| `AI_API_KEY` | That provider's API key. |
-| `AI_MODEL` | Optional. Model id for the provider. Defaults to `auto`, which suits a FreeLLMAPI router; set a real model id for other providers. |
+| Variable | Provider | Default models (best first) |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Google AI Studio (free tier) | `gemini-3.8-flash`, `gemini-3.6-flash` |
+| `GROQ_API_KEY` | Groq (free tier) | `qwen/qwen3.8-27b`, `openai/gpt-oss-120b` |
+| `OPENROUTER_API_KEY` | OpenRouter (`:free` models) | `z-ai/glm-5.3:free`, `nvidia/nemotron-3-ultra-550b-a55b:free` |
+
+With more than one key, the assistant tries every provider's best model first and moves on when one is rate limited, down or returns nothing. Free model ids change often: override them with `GEMINI_MODELS`, `GROQ_MODELS` or `OPENROUTER_MODELS` (comma-separated, best first) instead of editing code.
+
+You can also add your own OpenAI-compatible provider (`AI_BASE_URL`, `AI_API_KEY`, optional `AI_MODEL`). It is tried first, and `AI_BASE_URL` must be `https` in production.
 
 How it stays safe:
 
-- The key lives only in the server environment and is sent only from the server. The browser calls `/api/assistant` and never sees it.
+- Keys live only in the server environment and are sent only from the server. The browser calls `/api/assistant` and never sees them. Error messages carry provider, model and status code only.
 - With a project selected, the model receives the project's services, **variable names only** (never values or masked hints) and recent deployment status. Deployment error text is cut to 300 characters and scrubbed for anything that looks like a credential.
+- Free tiers may use prompts to improve the provider's products. Do not paste secrets or private code you cannot share.
 - The assistant has no tools. It gives advice and cannot read secrets, change settings or deploy.
 - Same-origin check, sign-in required, 20 questions per minute per user (when Upstash is configured), and the audit log records that a question was asked, never its text.
 

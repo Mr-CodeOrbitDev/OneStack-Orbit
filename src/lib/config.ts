@@ -13,10 +13,19 @@ const schema = z.object({
   GITHUB_CLIENT_SECRET: z.string().min(1),
   UPSTASH_REDIS_REST_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
   UPSTASH_REDIS_REST_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
-  // Optional AI assistant. Any OpenAI-compatible provider works. The assistant is off until both are set.
-  AI_BASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
+  // Optional AI assistant. A custom OpenAI-compatible provider needs both AI_BASE_URL and AI_API_KEY.
+  // Plain string on purpose: a typo here must switch the custom provider off, not break the whole app.
+  AI_BASE_URL: z.preprocess(emptyToUndefined, z.string().optional()),
   AI_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
   AI_MODEL: z.preprocess(emptyToUndefined, z.string().max(200).optional()),
+  // Free-tier presets (see src/lib/ai-providers.ts). Each key switches that provider on.
+  GEMINI_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+  GROQ_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+  OPENROUTER_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Optional comma-separated model overrides, best first, for when a provider renames a model.
+  GEMINI_MODELS: z.preprocess(emptyToUndefined, z.string().max(500).optional()),
+  GROQ_MODELS: z.preprocess(emptyToUndefined, z.string().max(500).optional()),
+  OPENROUTER_MODELS: z.preprocess(emptyToUndefined, z.string().max(500).optional()),
 });
 
 export type ServerConfig = z.infer<typeof schema>;

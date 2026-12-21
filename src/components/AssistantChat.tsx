@@ -11,9 +11,10 @@ export interface AssistantProject {
 }
 
 const GENERAL_PROMPTS = [
-  "How do I move a Postgres database from Neon to another host?",
-  "What is the difference between development, preview and production variables?",
+  "Suggest a clean mobile-first dashboard layout with Tailwind CSS.",
+  "Write a reusable React + TypeScript data table component.",
   "Give me a checklist before my first production deploy.",
+  "What is the difference between development, preview and production variables?",
 ];
 
 const PROJECT_PROMPTS = [
@@ -121,10 +122,11 @@ export function AssistantChat({
         <Card className="border-amber-900/60 p-4 text-sm">
           <div className="font-medium text-amber-300">The assistant is not set up yet</div>
           <p className="mt-1 text-zinc-400">
-            Add <code className="rounded bg-zinc-800 px-1">AI_BASE_URL</code> and{" "}
-            <code className="rounded bg-zinc-800 px-1">AI_API_KEY</code> (and optionally{" "}
-            <code className="rounded bg-zinc-800 px-1">AI_MODEL</code>) to this app&apos;s server environment, then redeploy.
-            Any OpenAI-compatible provider works.
+            Add at least one free key to this app&apos;s server environment, then redeploy:{" "}
+            <code className="rounded bg-zinc-800 px-1">GEMINI_API_KEY</code>,{" "}
+            <code className="rounded bg-zinc-800 px-1">GROQ_API_KEY</code> or{" "}
+            <code className="rounded bg-zinc-800 px-1">OPENROUTER_API_KEY</code>. With several keys, it switches to the next
+            provider by itself when one is busy.
           </p>
         </Card>
       )}

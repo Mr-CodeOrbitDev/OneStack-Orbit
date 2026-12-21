@@ -39,8 +39,13 @@ Client ID ও Client Secret রেখে দিন।
 | `DATABASE_URL` | Neon থেকে |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | ধাপ ৪ থেকে |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | ঐচ্ছিক |
-| `AI_BASE_URL`, `AI_API_KEY` | ঐচ্ছিক, AI Assistant চালু করতে। যেকোনো OpenAI-compatible প্রোভাইডার (যেমন `https://api.groq.com/openai/v1`)। প্রোডাকশনে `https` লাগবে |
-| `AI_MODEL` | ঐচ্ছিক। প্রোভাইডারের মডেল আইডি। ফাঁকা রাখলে `auto` যায় (FreeLLMAPI-র জন্য ঠিক, অন্যদের জন্য আসল মডেলের নাম দিন) |
+| `GEMINI_API_KEY` | ঐচ্ছিক। AI Assistant-এর জন্য ফ্রি key (aistudio.google.com/apikey) |
+| `GROQ_API_KEY` | ঐচ্ছিক। ফ্রি key (console.groq.com/keys) |
+| `OPENROUTER_API_KEY` | ঐচ্ছিক। ফ্রি key (openrouter.ai/keys) |
+| `GEMINI_MODELS`, `GROQ_MODELS`, `OPENROUTER_MODELS` | ঐচ্ছিক। মডেলের নাম বদলে গেলে কমা দিয়ে নতুন নাম, সেরাটা আগে |
+| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | ঐচ্ছিক। নিজের OpenAI-compatible প্রোভাইডার। `https` লাগবে |
+
+AI চালু করতে অন্তত একটা key যথেষ্ট। একাধিক দিলে একটা ব্যস্ত বা সীমায় আটকে গেলে পরেরটা নিজে থেকে ধরে।
 
 3. Deploy চাপুন। প্রথমবার URL জানা না থাকলে ডিপ্লয়ের পর URL দেখে `APP_URL` বসিয়ে **Redeploy** করুন, তারপর GitHub OAuth অ্যাপের URL দুটোও ঠিক করুন।
 4. সাইট খুলে GitHub দিয়ে লগইন করে দেখুন কাজ করছে কিনা। **এটা না হলে APK বানিয়ে লাভ নেই।**

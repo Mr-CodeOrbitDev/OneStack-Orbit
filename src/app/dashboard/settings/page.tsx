@@ -3,7 +3,7 @@ import { Avatar } from "@/components/Avatar";
 import { Credit } from "@/components/Credit";
 import { LocalTime } from "@/components/LocalTime";
 import { Card, PageHeader, Pill, SectionTitle } from "@/components/ui";
-import { aiConfigured } from "@/lib/ai";
+import { aiConfigured, aiProviders } from "@/lib/ai";
 import { config } from "@/lib/config";
 import { requireUser } from "@/lib/session";
 
@@ -59,7 +59,11 @@ export default async function SettingsPage() {
       <Card className="divide-y divide-zinc-800">
         <Row label="Site address">{cfg.APP_URL}</Row>
         <Row label="AI assistant">
-          {aiConfigured() ? <Pill tone="green">On</Pill> : <Pill tone="amber">Off (set AI_BASE_URL and AI_API_KEY)</Pill>}
+          {aiConfigured() ? (
+            <Pill tone="green">On: {aiProviders().join(", ")}</Pill>
+          ) : (
+            <Pill tone="amber">Off (add GEMINI_API_KEY, GROQ_API_KEY or OPENROUTER_API_KEY)</Pill>
+          )}
         </Row>
         <Row label="Install on your phone">Browser menu → Install app</Row>
       </Card>
